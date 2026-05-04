@@ -1,23 +1,26 @@
+options:
+  logging: CLOUD_LOGGING_ONLY
+
 steps:
-  # 1. Build da Imagem
+  # 1. Build da imagem (Usando gcr.io para criar o repositório sozinho)
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'southamerica-east1-docker.pkg.dev/$PROJECT_ID/oda-repo/rreo-extractor:latest', '.']
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/oda-rreo-extractor', '.']
 
-  # 2. Push para o Artifact Registry
+  # 2. Push da imagem
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', 'southamerica-east1-docker.pkg.dev/$PROJECT_ID/oda-repo/rreo-extractor:latest']
+    args: ['push', 'gcr.io/$PROJECT_ID/oda-rreo-extractor']
 
-  # 3. Execução opcional
+  # 3. Deploy do Job no Cloud Run
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
     args:
       - 'run'
       - 'jobs'
       - 'deploy'
-      - 'rreo-extractor-job'
-      - '--image=southamerica-east1-docker.pkg.dev/$PROJECT_ID/oda-repo/rreo-extractor:latest'
-      - '--region=southamerica-east1'
-      - '--execute-now'
-
-options:
-  logging: CLOUD_LOGGING_ONLY
+      - 'oda-rreo-job'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/oda-rreo-extractor'
+      - '--region'
+      - 'southamerica-east1'
+      - '--set-env-vars'
+      - 'BUCKET_NOME=dados_alagoinhas_bronze,ROOT_PATH=financas,MUNICIPIO_IBGE=2900702,ANO_VIGENTE=2026'
