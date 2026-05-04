@@ -1,0 +1,23 @@
+steps:
+  # 1. Build da Imagem
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'southamerica-east1-docker.pkg.dev/$PROJECT_ID/oda-repo/rreo-extractor:latest', '.']
+
+  # 2. Push para o Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'southamerica-east1-docker.pkg.dev/$PROJECT_ID/oda-repo/rreo-extractor:latest']
+
+  # 3. Execução opcional
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'jobs'
+      - 'deploy'
+      - 'rreo-extractor-job'
+      - '--image=southamerica-east1-docker.pkg.dev/$PROJECT_ID/oda-repo/rreo-extractor:latest'
+      - '--region=southamerica-east1'
+      - '--execute-now'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
